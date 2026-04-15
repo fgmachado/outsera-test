@@ -7,8 +7,13 @@ import dev.fgmachado.outsera.domain.service.MovieService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
+
+import static java.util.Comparator.comparing;
 
 @Service
 @RequiredArgsConstructor
@@ -51,17 +56,14 @@ public class AwardIntervalService {
             }
         }
 
-        List<AwardIntervalItemDto> minList = intervals.stream()
-                .sorted(Comparator.comparing(AwardIntervalItemDto::interval))
-                .limit(2L)
-                .toList();
+        AwardIntervalItemDto min = intervals.stream()
+                .min(comparing(AwardIntervalItemDto::interval))
+                .orElse(null);
 
-        List<AwardIntervalItemDto> maxList = intervals.stream()
-                .sorted(Comparator.comparing(AwardIntervalItemDto::interval).reversed())
-                .limit(2L)
-                .sorted(Comparator.comparing(AwardIntervalItemDto::interval))
-                .toList();
+        AwardIntervalItemDto max = intervals.stream()
+                .max(comparing(AwardIntervalItemDto::interval))
+                .orElse(null);
 
-        return new AwardIntervalDto(minList, maxList);
+        return AwardIntervalDto.from(min, max);
     }
 }
